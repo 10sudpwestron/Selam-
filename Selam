@@ -1,0 +1,92 @@
+import SwiftUI
+
+@main
+struct CalculatorApp: App {
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+        }
+    }
+}
+
+struct ContentView: View {
+
+    @State private var value: String = "0"
+    @State private var lastValue: Double = 0
+    @State private var currentOp: String = ""
+
+    var body: some View {
+        VStack(spacing: 12) {
+
+            Spacer()
+
+            // Display
+            Text(value)
+                .font(.system(size: 60, weight: .bold))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding()
+
+            // Buttons grid
+            let buttons = [
+                ["7", "8", "9", "/"],
+                ["4", "5", "6", "x"],
+                ["1", "2", "3", "-"],
+                ["0", "C", "=", "+"]
+            ]
+
+            ForEach(buttons, id: \.self) { row in
+                HStack(spacing: 12) {
+                    ForEach(row, id: \.self) { button in
+                        Button(action: {
+                            handlePress(button)
+                        }) {
+                            Text(button)
+                                .font(.system(size: 32, weight: .semibold))
+                                .frame(width: 80, height: 80)
+                                .background(Color.gray.opacity(0.2))
+                                .cornerRadius(16)
+                        }
+                    }
+                }
+            }
+
+            Spacer()
+        }
+        .padding()
+    }
+
+    // Button Logic
+    func handlePress(_ key: String) {
+        switch key {
+        case "0"..."9":
+            if value == "0" { value = key }
+            else { value += key }
+
+        case "+", "-", "x", "/":
+            lastValue = Double(value) ?? 0
+            currentOp = key
+            value = "0"
+
+        case "=":
+            let newValue = Double(value) ?? 0
+
+            switch currentOp {
+            case "+": value = "\(lastValue + newValue)"
+            case "-": value = "\(lastValue - newValue)"
+            case "x": value = "\(lastValue * newValue)"
+            case "/":
+                if newValue == 0 { value = "Hata" }
+                else { value = "\(lastValue / newValue)" }
+            default: break
+            }
+
+        case "C":
+            value = "0"
+            lastValue = 0
+            currentOp = ""
+
+        default:
+            break
+        }
+    }
+}
